@@ -1,0 +1,38 @@
+@host = http://localhost:3000
+
+### Get all tasks
+GET {{host}}/tasks
+
+### Get a specific task
+GET {{host}}/tasks/4
+
+### POST - Créer une nouvelle tâche
+POST {{host}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Test REST Client",
+  "status": "pending"
+}
+
+### PUT - Remplacer la tâche 1
+PUT {{host}}/tasks/1
+Content-Type: application/json
+
+{
+  "title": "Learn Node.js (updated)",
+  "status": "completed"
+}
+
+### PATCH - Modifier uniquement le status de la tâche 1
+PATCH {{host}}/tasks/1
+Content-Type: application/json
+
+{
+  "status": "completed"
+}
+
+### DELETE - Supprimer la tâche 1
+DELETE {{host}}/tasks/1
+
+
