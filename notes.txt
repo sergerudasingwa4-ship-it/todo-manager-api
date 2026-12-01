@@ -1,0 +1,5 @@
+username: sergerudasingwa2018_db_user
+password: OYXnjcSdZ1e4vx9z
+
+Default link: mongodb+srv://sergerudasingwa2018_db_user:<db_password>@cluster0.gevzbab.mongodb.net/
+Link with passord: mongodb+srv://sergerudasingwa2018_db_user:OYXnjcSdZ1e4vx9z@cluster0.gevzbab.mongodb.net/

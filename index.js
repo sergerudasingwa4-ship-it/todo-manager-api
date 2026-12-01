@@ -1,8 +1,12 @@
 import express from "express";
+import connectdb from "./config/db.js";
+
 const app = express();
 
 // middleware
 app.use(express.json());
+
+await connectdb();
 
 // Simulated database
 const tasks = [

@@ -35,4 +35,7 @@ Content-Type: application/json
 ### DELETE - Supprimer la tâche 1
 DELETE {{host}}/tasks/1
 
+###
+GET http://localhost:3000/tasks
+
 
