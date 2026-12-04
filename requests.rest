@@ -4,7 +4,20 @@
 GET {{host}}/tasks
 
 ### Get a specific task
-GET {{host}}/tasks/4
+GET {{host}}/tasks/4 
+
+
+### CREATE A TASK
+POST http://localhost:3000/tasks
+Content-Type: application/json
+
+{
+  "title": "Learn MongoDB",
+  "description": "Understand Mongoose and MongoDB CRUD",
+  "completed": false,
+  "priority": "high"
+}
+
 
 ### POST - Créer une nouvelle tâche
 POST {{host}}/tasks
@@ -16,7 +29,7 @@ Content-Type: application/json
 }
 
 ### PUT - Remplacer la tâche 1
-PUT {{host}}/tasks/1
+PUT {{host}}/tasks/6b11197f3e51cac2ab0913b7
 Content-Type: application/json
 
 {
@@ -25,7 +38,7 @@ Content-Type: application/json
 }
 
 ### PATCH - Modifier uniquement le status de la tâche 1
-PATCH {{host}}/tasks/1
+PATCH {{host}}/tasks/6b1119963e51cac2ab0913b8
 Content-Type: application/json
 
 {
@@ -33,7 +46,7 @@ Content-Type: application/json
 }
 
 ### DELETE - Supprimer la tâche 1
-DELETE {{host}}/tasks/1
+DELETE {{host}}/tasks/6b1119963e51cac2ab0913b8
 
 ###
 GET http://localhost:3000/tasks

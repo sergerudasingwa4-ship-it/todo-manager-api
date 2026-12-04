@@ -1,5 +1,8 @@
 import express from "express";
 import connectdb from "./config/db.js";
+import { createTask, getTasks } from "./controllers/taskController.js";
+import Task from "./models/Task.js";
+import mongoose from "mongoose";
 
 const app = express();
 
@@ -8,22 +11,13 @@ app.use(express.json());
 
 await connectdb();
 
-// Simulated database
-const tasks = [
-  { id: 1, title: "Learn Node.js", status: "pending" },
-  { id: 2, title: "Learn Express.js", status: "in-progress" },
-  { id: 3, title: "Build a REST API", status: "pending" },
-];
-
 // helper
 const sendError = (res, status, message) => {
   res.status(status).json({ error: message });
 };
 
-// GET ALL TASKS
-app.get("/tasks", (req, res) => {
-  res.status(200).json(tasks);
-});
+// GET -  Recupérer toutes les tâches
+app.get("/tasks", getTasks);
 
 // GET A SPECIFIC TASK
 app.get("/tasks/:id", (req, res) => {
@@ -36,77 +30,76 @@ app.get("/tasks/:id", (req, res) => {
 });
 
 // POST - Créer une nouvelle tâche
-app.post("/tasks", (req, res) => {
-  const { title, status } = req.body;
 
-  // Validation basique
-  if (!title) {
-    return sendError(res, 400, "Title is required");
-  }
-
-  const newTask = {
-    id: tasks.length > 0 ? Math.max(...tasks.map((t) => t.id)) + 1 : 1,
-    title,
-    status: status || "pending", // valeur par défaut si non fournie
-  };
-
-  tasks.push(newTask);
-  res.status(201).json(newTask); // 201 = Created
-});
-
+app.post("/tasks", createTask);
 // PUT - Remplacer entièrement une tâche
-app.put("/tasks/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const { title, status } = req.body;
+app.put("/tasks/:id", async (req, res) => {
+  try {
+    const { title, status } = req.body;
 
-  const taskIndex = tasks.findIndex((t) => t.id === id);
+    // On vérifie que les champs requis sont présents
+    if (!title || !status) {
+      return sendError(res, 400, "Title and status are required");
+    }
 
-  if (taskIndex === -1) {
-    return sendError(res, 404, "Task not found");
+    // On cherche et met à jour la tâche dans MongoDB
+    // { new: true } permet de renvoyer la tâche modifiée et non l'ancienne
+    // { overwrite: true } (ou runValidators) simule un remplacement complet
+    const updatedTask = await Task.findByIdAndUpdate(
+      req.params.id,
+      { title, status },
+      { new: true, overwrite: true, runValidators: true },
+    );
+
+    if (!updatedTask) {
+      return sendError(res, 404, "Task not found");
+    }
+
+    res.json(updatedTask);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
   }
-
-  if (!title || !status) {
-    return sendError(res, 400, "Title and status are required");
-  }
-
-  // On remplace toute la tâche
-  tasks[taskIndex] = { id, title, status };
-
-  res.json(tasks[taskIndex]);
 });
 
 // PATCH - Modifier partiellement une tâche
-app.patch("/tasks/:id", (req, res) => {
-  const id = Number(req.params.id);
-  const { title, status } = req.body;
+app.patch("/tasks/:id", async (req, res) => {
+  try {
+    // On met à jour uniquement les champs envoyés dans le body
+    const updatedTask = await Task.findByIdAndUpdate(req.params.id, req.body, {
+      new: true,
+      runValidators: true,
+    });
 
-  const task = tasks.find((t) => t.id === id);
+    if (!updatedTask) {
+      return sendError(res, 404, "Task not found");
+    }
 
-  if (!task) {
-    return sendError(res, 404, "Task not found");
+    res.json(updatedTask);
+  } catch (error) {
+    res.status(400).json({ message: error.message });
   }
-
-  // On ne modifie que les champs envoyés
-  if (title !== undefined) task.title = title;
-  if (status !== undefined) task.status = status;
-
-  res.json(task);
 });
 
 // DELETE - Supprimer une tâche
-app.delete("/tasks/:id", (req, res) => {
-  const id = Number(req.params.id);
+app.delete("/tasks/:id", async (req, res) => {
+  try {
+    const { id } = req.params;
 
-  const taskIndex = tasks.findIndex((t) => t.id === id);
+    // Vérifie si l'ID est un ObjectId MongoDB valide avant de chercher
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return sendError(res, 400, "Invalid Task ID format");
+    }
 
-  if (taskIndex === -1) {
-    return sendError(res, 404, "Task not found");
+    const deletedTask = await Task.findByIdAndDelete(id);
+
+    if (!deletedTask) {
+      return sendError(res, 404, "Task not found");
+    }
+
+    res.status(200).json({ message: "Task deleted", task: deletedTask });
+  } catch (error) {
+    res.status(500).json({ message: error.message });
   }
-
-  // Supprime 1 élément à l'index trouvé
-  const deletedTask = tasks.splice(taskIndex, 1);
-
-  res.status(200).json({ message: "Task deleted", task: deletedTask[0] });
 });
 
 // ⚠️ cette ligne DOIT être présente et non commentée, sinon = clean exit
